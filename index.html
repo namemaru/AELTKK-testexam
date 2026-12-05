@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KKU-AELT | แบบทดสอบทบทวนภาษาอังกฤษเชิงวิชาการ มหาวิทยาลัยขอนแก่น</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind Config for KKU Brick-Red Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        kku: {
+                            DEFAULT: '#A73B24',
+                            dark: '#852D1B',
+                            light: '#C85239',
+                            soft: '#FDF3F1',
+                            border: '#F2CFC8'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Sarabun', 'Inter', 'sans-serif'],
+                        en: ['Inter', 'Sarabun', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: #F8F9FA;
+            color: #1E293B;
+        }
+        .font-en {
+            font-family: 'Inter', 'Sarabun', sans-serif;
+        }
+        /* Custom scrollbar for reading passages */
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Speaking wave animation */
+        @keyframes soundWave {
+            0%, 100% { transform: scaleY(0.4); }
+            50% { transform: scaleY(1.2); }
+        }
+        .wave-bar {
+            animation: soundWave 0.8s ease-in-out infinite;
+        }
+        .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+        .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+        .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+        /* Error identification underline button */
+        .err-segment {
+            border-bottom: 2px solid #A73B24;
+            padding: 1px 4px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .err-segment:hover {
+            background-color: #FDF3F1;
+        }
+        .err-segment.selected {
+            background-color: #A73B24;
+            color: #FFFFFF;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== TOP HEADER ==================== -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand / Logo -->
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100" aria-label="เปิดเมนู">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div class="w-10 h-10 rounded-xl bg-kku flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
+                    KKU
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">KKU-AELT Practice</h1>
+                    <p class="text-xs text-slate-500 hidden sm:block">ระบบทบทวนและฝึกทำข้อสอบภาษาอังกฤษเชิงวิชาการ</p>
+                </div>
+            </div>
+
+            <!-- Progress & Exam Timer -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <!-- Overall Progress (Desktop) -->
+                <div class="hidden md:flex flex-col w-40">
+                    <div class="flex justify-between text-xs font-medium text-slate-600 mb-1">
+                        <span>ความคืบหน้า</span>
+                        <span id="headerProgressText">0%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="headerProgressBar" class="h-full bg-kku transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Optional Exam Timer -->
+                <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                    <svg class="w-4 h-4 text-kku shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span id="examTimerDisplay" class="font-en font-semibold text-sm text-slate-800 tabular-nums">60:00</span>
+                    <button id="toggleExamTimerBtn" class="text-xs font-medium px-2 py-0.5 rounded-md bg-kku text-white hover:bg-kku-dark transition">เริ่ม</button>
+                    <button id="resetExamTimerBtn" class="text-xs text-slate-500 hover:text-kku transition" title="รีเซ็ตเวลา">↺</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN LAYOUT ==================== -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+
+        <!-- SIDEBAR NAVIGATION -->
+        <aside id="sidebarNav" class="hidden lg:block w-full lg:w-64 shrink-0">
+            <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm sticky top-22">
+                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400 px-3 py-2">หมวดหมู่แบบทดสอบ</p>
+                <nav class="space-y-1" id="navLinks">
+                    <button data-tab="dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <span>🏠</span> <span>ภาพรวม (Dashboard)</span>
+                        </span>
+                    </button>
+                    <button data-tab="listening" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <span>🎧</span> <span>1. Listening</span>
+                        </span>
+                        <span id="badge-listening" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0/6</span>
+                    </button>
+                    <button data-tab="reading" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <span>📖</span> <span>2. Reading</span>
+                        </span>
+                        <span id="badge-reading" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0/8</span>
+                    </button>
+                    <button data-tab="grammar" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <span>✍️</span> <span>3. Grammar & Vocab</span>
+                        </span>
+                        <span id="badge-grammar" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0/6</span>
+                    </button>
+                    <button data-tab="writing" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <span>📝</span> <span>4. Academic Writing</span>
+                        </span>
+                        <span id="badge-writing" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">0/3</span>
+                    </button>
+                    <button data-tab="speaking" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <span>🎙️</span> <span>5. Academic Speaking</span>
+                        </span>
+                        <span id="badge-speaking" class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">ฝึกพูด</span>
+                    </button>
+                    <div class="my-2 border-t border-slate-100"></div>
+                    <button data-tab="results" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                        <span class="flex items-center gap-2.5">
+                            <span>📊</span> <span>สรุปผล & คำแนะนำ</span>
+                        </span>
+                    </button>
+                </nav>
+
+                <!-- Reset Button -->
+                <div class="mt-4 pt-3 border-t border-slate-100 px-1">
+                    <button id="openResetModalBtn" class="w-full py-2 px-3 rounded-xl text-xs font-medium text-slate-500 hover:text-red-600 hover:bg-red-50 transition flex items-center justify-center gap-1.5">
+                        <span>🗑️</span> ล้างข้อมูลการทำแบบทดสอบ
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 min-w-0">
+
+            <!-- ==================== TAB 0: DASHBOARD ==================== -->
+            <section id="tab-dashboard" class="tab-section space-y-6">
+                <!-- Hero Banner -->
+                <div class="bg-gradient-to-r from-kku to-kku-dark rounded-2xl p-6 sm:p-8 text-white shadow-md">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+                        <div class="space-y-2 max-w-xl">
+                            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-medium backdrop-blur-sm">KKU-AELT Academic English Review</span>
+                            <h2 class="text-2xl sm:text-3xl font-bold">ยินดีต้อนรับสู่แบบทดสอบทบทวน KKU-AELT</h2>
+                            <p class="text-white/90 text-sm sm:text-base leading-relaxed">
+                                ฝึกฝนทักษะภาษาอังกฤษเชิงวิชาการครบทั้ง 5 ด้าน ตามโครงสร้างข้อสอบมหาวิทยาลัยขอนแก่น พร้อมเฉลยอธิบายละเอียดเป็นภาษาไทยและการประเมินระดับ Band Score
+                            </p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 sm:p-5 border border-white/20 text-center min-w-[180px]">
+                            <p class="text-xs text-white/80 uppercase tracking-wider">ระดับ Band ประเมินเบื้องต้น</p>
+                            <p id="dashBandScore" class="text-3xl sm:text-4xl font-bold mt-1">-</p>
+                            <p id="dashTotalScore" class="text-xs text-white/90 mt-1">คะแนนรวม: 0 / 23</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5 Categories Overview Grid -->
+                <div>
+                    <h3 class="text-lg font-bold text-slate-800 mb-3">เลือกหมวดหมู่ที่ต้องการฝึกฝน</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="dashboardCards">
+                        <!-- Dynamically rendered by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 1: LISTENING ==================== -->
+            <section id="tab-listening" class="tab-section hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-semibold text-kku uppercase tracking-wider">Category 1</span>
+                            <h2 class="text-xl font-bold text-slate-900">Listening Comprehension (การฟังเชิงวิชาการ)</h2>
+                            <p class="text-sm text-slate-500 mt-0.5">จำนวน 6 ข้อ แบ่งเป็นบทสนทนาเชิงวิชาการ (3 ข้อ) และเลกเชอร์สั้นแบบเติมคำ (3 ข้อ)</p>
+                        </div>
+                        <span id="listeningStatusPill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">ยังไม่ส่งคำตอบ</span>
+                    </div>
+
+                    <!-- Part 1 Audio Player -->
+                    <div class="mb-6">
+                        <div class="bg-kku-soft border border-kku-border rounded-2xl p-4 sm:p-5 mb-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Part 1: Academic Consultation Dialogue</h3>
+                                    <p class="text-xs text-slate-600">บทสนทนาระหว่างนักศึกษาบัณฑิตศึกษาและอาจารย์ที่ปรึกษาเรื่องโครงร่างวิจัย</p>
+                                </div>
+                                <div id="wave-part1" class="hidden items-center gap-1 h-5">
+                                    <span class="w-1 h-full bg-kku rounded-full wave-bar"></span>
+                                    <span class="w-1 h-full bg-kku rounded-full wave-bar"></span>
+                                    <span class="w-1 h-full bg-kku rounded-full wave-bar"></span>
+                                    <span class="w-1 h-full bg-kku rounded-full wave-bar"></span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="playAudio('part1')" class="px-4 py-2 rounded-xl bg-kku text-white text-sm font-medium hover:bg-kku-dark transition flex items-center gap-1.5">▶ เล่นเสียง</button>
+                                <button onclick="pauseAudio()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">⏸ พัก/เล่นต่อ</button>
+                                <button onclick="replayAudio('part1')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">↺ ฟังซ้ำ</button>
+                                <div class="flex items-center gap-1.5 ml-auto bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
+                                    <span class="text-xs text-slate-500">ความเร็ว:</span>
+                                    <select id="speed-part1" class="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none">
+                                        <option value="0.85">0.85x</option>
+                                        <option value="1.0" selected>1.0x</option>
+                                        <option value="1.15">1.15x</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- Script Toggle (shown after submit) -->
+                            <div id="script-box-part1" class="hidden mt-4 pt-3 border-t border-kku-border">
+                                <button onclick="toggleElement('script-text-part1')" class="text-xs font-semibold text-kku hover:underline">📄 ดูบทพูด (Show Audio Script - Part 1)</button>
+                                <div id="script-text-part1" class="hidden mt-2 p-3 bg-white rounded-xl text-xs sm:text-sm font-en text-slate-700 leading-relaxed space-y-2 border border-slate-200"></div>
+                            </div>
+                        </div>
+
+                        <!-- Part 1 Questions Container -->
+                        <div id="listening-part1-questions" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Part 2 Audio Player -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <div class="bg-kku-soft border border-kku-border rounded-2xl p-4 sm:p-5 mb-4">
+                            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Part 2: Mini Academic Lecture (Note Completion)</h3>
+                                    <p class="text-xs text-slate-600">การบรรยายสั้นเรื่อง Research Methodology: Mixed-Methods Design (เติมคำไม่เกิน 2 คำ)</p>
+                                </div>
+                                <div id="wave-part2" class="hidden items-center gap-1 h-5">
+                                    <span class="w-1 h-full bg-kku rounded-full wave-bar"></span>
+                                    <span class="w-1 h-full bg-kku rounded-full wave-bar"></span>
+                                    <span class="w-1 h-full bg-kku rounded-full wave-bar"></span>
+                                    <span class="w-1 h-full bg-kku rounded-full wave-bar"></span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="playAudio('part2')" class="px-4 py-2 rounded-xl bg-kku text-white text-sm font-medium hover:bg-kku-dark transition flex items-center gap-1.5">▶ เล่นเสียง</button>
+                                <button onclick="pauseAudio()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">⏸ พัก/เล่นต่อ</button>
+                                <button onclick="replayAudio('part2')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition">↺ ฟังซ้ำ</button>
+                                <div class="flex items-center gap-1.5 ml-auto bg-white border border-slate-200 rounded-xl px-2.5 py-1.5">
+                                    <span class="text-xs text-slate-500">ความเร็ว:</span>
+                                    <select id="speed-part2" class="text-xs font-semibold text-slate-800 bg-transparent focus:outline-none">
+                                        <option value="0.85">0.85x</option>
+                                        <option value="1.0" selected>1.0x</option>
+                                        <option value="1.15">1.15x</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <!-- Script Toggle (shown after submit) -->
+                            <div id="script-box-part2" class="hidden mt-4 pt-3 border-t border-kku-border">
+                                <button onclick="toggleElement('script-text-part2')" class="text-xs font-semibold text-kku hover:underline">📄 ดูบทพูด (Show Audio Script - Part 2)</button>
+                                <div id="script-text-part2" class="hidden mt-2 p-3 bg-white rounded-xl text-xs sm:text-sm font-en text-slate-700 leading-relaxed space-y-2 border border-slate-200"></div>
+                            </div>
+                        </div>
+
+                        <!-- Part 2 Questions Container -->
+                        <div id="listening-part2-questions" class="space-y-4"></div>
+                    </div>
+
+                    <!-- Submit Listening -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <p id="listeningScoreMsg" class="text-sm font-semibold text-slate-700"></p>
+                        <button onclick="submitListening()" id="submitListeningBtn" class="px-6 py-2.5 rounded-xl bg-kku text-white font-semibold hover:bg-kku-dark transition shadow-sm">
+                            ตรวจคำตอบหมวดการฟัง
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 2: READING ==================== -->
+            <section id="tab-reading" class="tab-section hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-semibold text-kku uppercase tracking-wider">Category 2</span>
+                            <h2 class="text-xl font-bold text-slate-900">Reading Comprehension (การอ่านเชิงวิชาการ)</h2>
+                            <p class="text-sm text-slate-500 mt-0.5">จำนวน 8 ข้อ จากบทความวิชาการ 2 เรื่อง (Multiple Choice, True/False/Not Given, และ Summary Completion)</p>
+                        </div>
+                        <span id="readingStatusPill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">ยังไม่ส่งคำตอบ</span>
+                    </div>
+
+                    <!-- Passage Switcher -->
+                    <div class="flex gap-2 mb-5">
+                        <button onclick="switchReadingPassage(1)" id="btn-passage-1" class="px-4 py-2 rounded-xl text-sm font-semibold bg-kku text-white transition">Passage 1: Healthcare & EBP (4 ข้อ)</button>
+                        <button onclick="switchReadingPassage(2)" id="btn-passage-2" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Passage 2: Urban Microclimates (4 ข้อ)</button>
+                    </div>
+
+                    <!-- Passage 1 Side-by-Side -->
+                    <div id="reading-passage-1" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 lg:max-h-[600px] lg:overflow-y-auto custom-scroll font-en">
+                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-kku-soft text-kku text-xs font-semibold mb-2">Passage 1</span>
+                            <h3 class="text-lg font-bold text-slate-900 mb-3">Evidence-Based Practice and Clinical Decision-Making in Critical Care</h3>
+                            <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+                                <p><strong>[Paragraph A]</strong> Over the past two decades, Evidence-Based Practice (EBP) has emerged as the gold standard in critical care medicine. Rather than relying solely on traditional routines or unsystematic clinical intuition, EBP integrates the best available empirical research with clinical expertise and patient values. In high-stakes environments such as Intensive Care Units (ICUs), where rapid interventions can determine survival, adopting standardized protocols derived from randomized controlled trials has demonstrably reduced mortality rates and hospital-acquired infections.</p>
+                                <p><strong>[Paragraph B]</strong> Despite its widely acknowledged benefits, the implementation of EBP in everyday clinical settings remains <em>fraught</em> with institutional and cognitive barriers. Healthcare practitioners frequently cite severe time constraints, heavy patient-to-nurse ratios, and limited access to synthesized research databases as primary obstacles. Furthermore, a phenomenon known as "clinical inertia"—the reluctance to alter established treatment habits even when newer guidelines demonstrate superior outcomes—continues to delay the translation of research findings into bedside care.</p>
+                                <p><strong>[Paragraph C]</strong> To bridge this persistent evidence-to-practice gap, leading university hospitals have begun restructuring their interdisciplinary teams. By embedding clinical librarians and nurse researchers directly within ICU rounds, institutions enable real-time appraisal of emerging literature. Recent longitudinal evaluations indicate that hospitals investing in continuous EBP mentorship programs not only achieve higher adherence to clinical guidelines but also report significantly lower rates of staff burnout.</p>
+                            </div>
+                        </div>
+                        <div id="reading-p1-questions" class="space-y-4 lg:max-h-[600px] lg:overflow-y-auto custom-scroll pr-1"></div>
+                    </div>
+
+                    <!-- Passage 2 Side-by-Side -->
+                    <div id="reading-passage-2" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 lg:max-h-[600px] lg:overflow-y-auto custom-scroll font-en">
+                            <span class="inline-block px-2.5 py-0.5 rounded-md bg-kku-soft text-kku text-xs font-semibold mb-2">Passage 2</span>
+                            <h3 class="text-lg font-bold text-slate-900 mb-3">Urban Microclimates and Sustainable Campus Design</h3>
+                            <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+                                <p><strong>[Paragraph A]</strong> As global temperatures rise, university campuses in tropical and subtropical regions increasingly function as miniature laboratories for mitigating the Urban Heat Island (UHI) effect. Dense clusters of concrete lecture halls, asphalt parking lots, and heat-emitting air-conditioning units absorb solar radiation throughout the day and release it slowly at night, elevating local ambient temperatures by up to 4 degrees Celsius compared to surrounding rural landscapes.</p>
+                                <p><strong>[Paragraph B]</strong> Contemporary landscape architects argue that passive cooling strategies offer a far more sustainable remedy than expanding mechanical cooling capacity. By integrating multi-layered tree canopies, permeable pavements, and strategically positioned water bodies, campuses can lower surface temperatures and enhance natural ventilation corridors. Notably, native tree species with broad crowns are preferred because <strong>they</strong> require minimal irrigation while maximizing shade coverage across pedestrian walkways.</p>
+                                <p><strong>[Paragraph C]</strong> Beyond thermal comfort, microclimate-sensitive campus planning yields measurable socioeconomic and academic advantages. Field studies conducted across Southeast Asian universities reveal that shaded, walkable outdoor spaces encourage informal scholarly collaboration and physical activity among students. Consequently, sustainability planners now view ecological landscaping not merely as an aesthetic enhancement, but as essential infrastructure for energy conservation and campus well-being.</p>
+                            </div>
+                        </div>
+                        <div id="reading-p2-questions" class="space-y-4 lg:max-h-[600px] lg:overflow-y-auto custom-scroll pr-1"></div>
+                    </div>
+
+                    <!-- Submit Reading -->
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <p id="readingScoreMsg" class="text-sm font-semibold text-slate-700"></p>
+                        <button onclick="submitReading()" id="submitReadingBtn" class="px-6 py-2.5 rounded-xl bg-kku text-white font-semibold hover:bg-kku-dark transition shadow-sm">
+                            ตรวจคำตอบหมวดการอ่าน (ทั้ง 2 บทความ)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 3: GRAMMAR & VOCAB ==================== -->
+            <section id="tab-grammar" class="tab-section hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-semibold text-kku uppercase tracking-wider">Category 3</span>
+                            <h2 class="text-xl font-bold text-slate-900">Academic Grammar & Vocabulary</h2>
+                            <p class="text-sm text-slate-500 mt-0.5">จำนวน 6 ข้อ ครอบคลุม Error Identification, Academic Vocabulary in Context, และ Paraphrasing / Transitions</p>
+                        </div>
+                        <span id="grammarStatusPill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">ยังไม่ส่งคำตอบ</span>
+                    </div>
+
+                    <div id="grammar-questions" class="space-y-5"></div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <p id="grammarScoreMsg" class="text-sm font-semibold text-slate-700"></p>
+                        <button onclick="submitGrammar()" id="submitGrammarBtn" class="px-6 py-2.5 rounded-xl bg-kku text-white font-semibold hover:bg-kku-dark transition shadow-sm">
+                            ตรวจคำตอบหมวดไวยากรณ์และคำศัพท์
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 4: ACADEMIC WRITING ==================== -->
+            <section id="tab-writing" class="tab-section hidden space-y-6">
+                <!-- Part A: Objective Writing -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+                        <div>
+                            <span class="text-xs font-semibold text-kku uppercase tracking-wider">Category 4 — Part A</span>
+                            <h2 class="text-xl font-bold text-slate-900">Paragraph Coherence & Academic Tone (3 ข้อ)</h2>
+                            <p class="text-sm text-slate-500 mt-0.5">วัดความเข้าใจด้านโครงสร้างย่อหน้า (Topic Sentence, Coherence, Concluding Sentence)</p>
+                        </div>
+                        <span id="writingStatusPill" class="px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">ยังไม่ส่งคำตอบ</span>
+                    </div>
+
+                    <div id="writing-partA-questions" class="space-y-5"></div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <p id="writingScoreMsg" class="text-sm font-semibold text-slate-700"></p>
+                        <button onclick="submitWritingPartA()" id="submitWritingBtn" class="px-6 py-2.5 rounded-xl bg-kku text-white font-semibold hover:bg-kku-dark transition shadow-sm">
+                            ตรวจคำตอบ Part A
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Part B: Productive Essay Task -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+                    <div class="border-b border-slate-100 pb-4">
+                        <span class="text-xs font-semibold text-kku uppercase tracking-wider">Category 4 — Part B</span>
+                        <h2 class="text-xl font-bold text-slate-900">Short Academic Essay Task (200–250 Words)</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">ฝึกเขียนเรียงความเชิงวิชาการพร้อมตัวนับคำ คลังวลีวิชาการ และเกณฑ์ประเมินตนเองตามมาตรฐาน KKU-AELT</p>
+                    </div>
+
+                    <!-- Prompt Box -->
+                    <div class="bg-kku-soft border border-kku-border rounded-2xl p-4 sm:p-5 font-en">
+                        <p class="text-xs font-bold text-kku uppercase tracking-wider mb-1">Writing Prompt</p>
+                        <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
+                            "Generative Artificial Intelligence (AI) tools are increasingly used by university students and researchers to assist with literature reviews and academic writing. To what extent do the benefits of using AI in university research outweigh its potential ethical and academic risks? Support your argument with clear reasons and relevant examples (200–250 words)."
+                        </p>
+                    </div>
+
+                    <!-- Collapsible Academic Phrase Bank -->
+                    <div class="border border-slate-200 rounded-2xl overflow-hidden">
+                        <button onclick="toggleElement('phrase-bank-content')" class="w-full px-4 py-3 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-sm font-semibold text-slate-800 transition">
+                            <span>📚 คลังวลีวิชาการ (Academic Phrase Bank — คลิกเพื่อเปิด/ปิด)</span>
+                            <span class="text-xs text-kku">แสดง/ซ่อน</span>
+                        </button>
+                        <div id="phrase-bank-content" class="hidden p-4 bg-white grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm font-en border-t border-slate-200">
+                            <div>
+                                <p class="font-bold text-kku mb-1.5">Introduction</p>
+                                <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                                    <li>In recent years, there has been growing debate regarding...</li>
+                                    <li>This essay argues that while..., the advantages ultimately...</li>
+                                    <li>It is widely acknowledged that...</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <p class="font-bold text-kku mb-1.5">Body Paragraphs</p>
+                                <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                                    <li>A primary advantage of... is that...</li>
+                                    <li>Nevertheless, critics contend that...</li>
+                                    <li>Empirical evidence suggests that...</li>
+                                    <li>To mitigate these risks, institutions should...</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <p class="font-bold text-kku mb-1.5">Conclusion</p>
+                                <ul class="list-disc pl-4 space-y-1 text-slate-700">
+                                    <li>In conclusion, although... poses certain challenges...</li>
+                                    <li>Ultimately, responsible integration of... will...</li>
+                                    <li>Therefore, universities must balance innovation with integrity.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Essay Textarea & Live Counter -->
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <label for="essayInput" class="text-sm font-semibold text-slate-800">พื้นที่เขียนเรียงความของคุณ:</label>
+                            <div class="flex items-center gap-3 text-xs font-medium">
+                                <span id="wordCountBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 คำ (เป้าหมาย: 200–250)</span>
+                                <span id="charCountBadge" class="text-slate-500">0 ตัวอักษร</span>
+                            </div>
+                        </div>
+                        <textarea id="essayInput" rows="9" class="w-full p-4 rounded-2xl border border-slate-300 focus:border-kku focus:ring-2 focus:ring-kku/20 outline-none font-en text-sm leading-relaxed" placeholder="Begin writing your academic essay here..."></textarea>
+                    </div>
+
+                    <!-- Self-Assessment Rubric -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5">
+                        <h3 class="text-sm font-bold text-slate-900 mb-3">✅ เกณฑ์ประเมินตนเอง (KKU-AELT Writing Rubric Checklist)</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm" id="writingRubricList">
+                            <label class="flex items-start gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="writing-rubric mt-1 accent-kku w-4 h-4" data-key="tr">
+                                <span><strong>Task Response:</strong> ตอบตรงประเด็น มีจุดยืนชัดเจน และมีความยาวใกล้เคียง 200–250 คำ</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="writing-rubric mt-1 accent-kku w-4 h-4" data-key="cc">
+                                <span><strong>Coherence & Cohesion:</strong> แบ่งย่อหน้าชัดเจน ใช้คำเชื่อม (However, Furthermore) อย่างเหมาะสม</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="writing-rubric mt-1 accent-kku w-4 h-4" data-key="lr">
+                                <span><strong>Lexical Resource:</strong> ใช้คำศัพท์เชิงวิชาการ หลีกเลี่ยงภาษาพูดหรือคำย่อ (don't, can't)</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                                <input type="checkbox" class="writing-rubric mt-1 accent-kku w-4 h-4" data-key="gr">
+                                <span><strong>Grammatical Range:</strong> ใช้โครงสร้างประโยคที่หลากหลายและถูกต้องตามหลักไวยากรณ์</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Model Essay Toggle -->
+                    <div>
+                        <button onclick="toggleElement('model-essay-box')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-700 transition">
+                            🌟 ดูตัวอย่างคำตอบระดับ Band 5 (Model Essay)
+                        </button>
+                        <div id="model-essay-box" class="hidden mt-3 p-5 bg-emerald-50/60 border border-emerald-200 rounded-2xl font-en text-sm text-slate-800 leading-relaxed space-y-3">
+                            <p class="text-xs font-bold text-emerald-800 uppercase tracking-wider">High-Scoring Model Essay (~225 words)</p>
+                            <p><span class="bg-emerald-200/70 px-1 rounded">In recent years, generative artificial intelligence (AI) has rapidly transformed</span> how university students and scholars conduct academic research. <span class="bg-emerald-200/70 px-1 rounded">While concerns regarding academic integrity are valid, this essay argues that</span> the benefits of AI in higher education significantly outweigh its risks when governed by clear ethical guidelines.</p>
+                            <p><span class="bg-emerald-200/70 px-1 rounded">A primary advantage of integrating AI into research</span> is its capacity to accelerate time-consuming preliminary tasks. For instance, researchers can utilize AI-assisted tools to synthesize vast bodies of literature, identify research gaps, and refine linguistic clarity—particularly benefiting non-native English scholars. <span class="bg-emerald-200/70 px-1 rounded">Consequently,</span> academics can allocate more time to critical analysis, experimental design, and original inquiry.</p>
+                            <p><span class="bg-emerald-200/70 px-1 rounded">Nevertheless, critics legitimately contend that</span> overreliance on AI may erode independent thinking and introduce factual hallucinations or unattributed text. <span class="bg-emerald-200/70 px-1 rounded">To mitigate these vulnerabilities,</span> universities should mandate transparent disclosure of AI usage and train students in rigorous fact-checking rather than enforcing outright bans.</p>
+                            <p><span class="bg-emerald-200/70 px-1 rounded">In conclusion, although generative AI presents notable ethical challenges,</span> its potential to democratize knowledge and enhance research efficiency is undeniable. Ultimately, fostering responsible AI literacy will enable academic institutions to uphold scholarly rigor while embracing technological innovation.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 5: ACADEMIC SPEAKING ==================== -->
+            <section id="tab-speaking" class="tab-section hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <span class="text-xs font-semibold text-kku uppercase tracking-wider">Category 5</span>
+                        <h2 class="text-xl font-bold text-slate-900">Academic Speaking Simulator (การพูดเชิงวิชาการ)</h2>
+                        <p class="text-sm text-slate-500 mt-0.5">ฝึกตอบคำถามสัมภาษณ์เชิงวิชาการและการนำเสนอจาก Cue Card พร้อมตัวจับเวลาและระบบบันทึกเสียง</p>
+                    </div>
+
+                    <!-- Part 1: Interview Questions -->
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-3">Part 1: Academic Interview Questions (คำถามสัมภาษณ์)</h3>
+                        <div class="space-y-3" id="speaking-part1-list">
+                            <!-- Rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Part 2: Cue Card Presentation -->
+                    <div class="pt-4 border-t border-slate-100 space-y-4">
+                        <h3 class="font-bold text-slate-900">Part 2: Academic Cue Card Presentation</h3>
+                        <div class="bg-kku-soft border border-kku-border rounded-2xl p-5 font-en">
+                            <p class="text-xs font-bold text-kku uppercase tracking-wider mb-1">Cue Card Topic</p>
+                            <p class="font-bold text-slate-900 text-base mb-2">Describe a research topic, academic project, or area of study that you find particularly interesting.</p>
+                            <ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">
+                                <li>What the topic or project is about</li>
+                                <li>How you first became interested in it</li>
+                                <li>What challenges are involved in studying this topic</li>
+                                <li>And explain why it is important for society or your future career</li>
+                            </ul>
+                        </div>
+
+                        <!-- Timers & Voice Recorder Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Prep & Speak Timers -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                                <p class="text-sm font-bold text-slate-800">⏱️ ตัวจับเวลาฝึกพูด</p>
+                                <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200">
+                                    <div>
+                                        <p class="text-xs text-slate-500">Preparation Time (1 นาที)</p>
+                                        <p id="prepTimerDisplay" class="text-2xl font-bold font-en text-slate-900 tabular-nums">01:00</p>
+                                    </div>
+                                    <div class="flex gap-1.5">
+                                        <button onclick="startSpeakingTimer('prep', 60)" class="px-3 py-1.5 rounded-lg bg-kku text-white text-xs font-semibold hover:bg-kku-dark">เริ่ม</button>
+                                        <button onclick="resetSpeakingTimer('prep', 60)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">↺</button>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200">
+                                    <div>
+                                        <p class="text-xs text-slate-500">Speaking Time (2 นาที)</p>
+                                        <p id="speakTimerDisplay" class="text-2xl font-bold font-en text-slate-900 tabular-nums">02:00</p>
+                                    </div>
+                                    <div class="flex gap-1.5">
+                                        <button onclick="startSpeakingTimer('speak', 120)" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">เริ่ม</button>
+                                        <button onclick="resetSpeakingTimer('speak', 120)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold hover:bg-slate-200">↺</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Voice Recorder -->
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">🎙️ บันทึกเสียงพูดของคุณ (Voice Recorder)</p>
+                                    <p class="text-xs text-slate-500 mt-0.5">บันทึกเสียงเพื่อฟังย้อนหลังและประเมินการออกเสียงของคุณเอง</p>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <button id="startRecBtn" onclick="startRecording()" class="px-4 py-2 rounded-xl bg-kku text-white text-sm font-semibold hover:bg-kku-dark transition">● เริ่มบันทึกเสียง</button>
+                                    <button id="stopRecBtn" onclick="stopRecording()" disabled class="px-4 py-2 rounded-xl bg-slate-200 text-slate-500 text-sm font-semibold transition disabled:opacity-50">■ หยุด</button>
+                                </div>
+                                <p id="recStatusMsg" class="text-xs text-slate-600">พร้อมบันทึกเสียง</p>
+                                <audio id="recordedAudio" controls class="hidden w-full h-10"></audio>
+                            </div>
+                        </div>
+
+                        <!-- Speaking Self-Assessment -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                            <p class="text-sm font-bold text-slate-900 mb-3">✅ แบบประเมินตนเองด้านการพูด (Speaking Checklist)</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm">
+                                <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                                    <input type="checkbox" class="speaking-rubric accent-kku w-4 h-4" data-key="fluency">
+                                    <span><strong>Fluency:</strong> พูดได้ต่อเนื่อง ไม่หยุดชะงักนานเกินไป</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                                    <input type="checkbox" class="speaking-rubric accent-kku w-4 h-4" data-key="pron">
+                                    <span><strong>Pronunciation:</strong> ออกเสียงชัดเจน เน้นหนักเบา (Word Stress) ได้ดี</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                                    <input type="checkbox" class="speaking-rubric accent-kku w-4 h-4" data-key="vocab">
+                                    <span><strong>Academic Vocab:</strong> ใช้คำศัพท์เชิงวิชาการและคำเชื่อมที่เหมาะสม</span>
+                                </label>
+                                <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 cursor-pointer">
+                                    <input type="checkbox" class="speaking-rubric accent-kku w-4 h-4" data-key="gram">
+                                    <span><strong>Grammar:</strong> ใช้ Tense และโครงสร้างประโยคได้ถูกต้อง</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Model Speaking Script Toggle -->
+                        <div>
+                            <button onclick="toggleElement('model-speaking-box')" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-700 transition">
+                                💬 ดูตัวอย่างบทพูด Cue Card (Model Speaking Script)
+                            </button>
+                            <div id="model-speaking-box" class="hidden mt-3 p-4 bg-emerald-50/60 border border-emerald-200 rounded-2xl font-en text-sm text-slate-800 leading-relaxed space-y-2">
+                                <p>"I would like to talk about an academic area that I find deeply fascinating, which is <strong>telemedicine and digital health equity in rural communities</strong>. I first became interested in this subject during an undergraduate seminar on public health systems, where we analyzed how geographical barriers prevent patients in remote provinces from accessing specialist consultations.</p>
+                                <p>Studying this topic involves several notable challenges. Firstly, researchers must address technological disparities, such as unreliable internet infrastructure and varying levels of digital literacy among elderly populations. Secondly, ensuring data privacy and ethical compliance requires interdisciplinary collaboration between healthcare professionals and software engineers.</p>
+                                <p>Despite these obstacles, I believe this field is critically important for society and my future career. By designing accessible, patient-centered digital platforms, we can significantly reduce healthcare inequalities and improve preventative care outcomes across the region."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== TAB 6: RESULTS & REVIEW ==================== -->
+            <section id="tab-results" class="tab-section hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-6">
+                    <div class="border-b border-slate-100 pb-4">
+                        <span class="text-xs font-semibold text-kku uppercase tracking-wider">Performance Summary</span>
+                        <h2 class="text-xl font-bold text-slate-900">สรุปผลคะแนนและคำแนะนำการทบทวน KKU-AELT</h2>
+                    </div>
+
+                    <!-- Overall Band Card -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-kku text-white rounded-2xl p-5 text-center flex flex-col justify-center">
+                            <p class="text-xs uppercase tracking-wider text-white/80">Estimated KKU-AELT Band</p>
+                            <p id="resBandTitle" class="text-4xl font-bold mt-1">-</p>
+                            <p id="resBandDesc" class="text-xs text-white/90 mt-1">ทำแบบทดสอบอย่างน้อย 1 หมวดเพื่อประเมิน</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center flex flex-col justify-center">
+                            <p class="text-xs uppercase tracking-wider text-slate-500">คะแนนปรนัยรวม</p>
+                            <p id="resTotalScore" class="text-3xl font-bold text-slate-900 mt-1">0 / 23</p>
+                            <p id="resPercent" class="text-xs text-slate-500 mt-1">0% ความแม่นยำ</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 text-center flex flex-col justify-center">
+                            <p class="text-xs uppercase tracking-wider text-slate-500">หมวดที่ส่งคำตอบแล้ว</p>
+                            <p id="resCompletedCount" class="text-3xl font-bold text-slate-900 mt-1">0 / 4</p>
+                            <p class="text-xs text-slate-500 mt-1">หมวดปรนัย (Listening, Reading, Grammar, Writing A)</p>
+                        </div>
+                    </div>
+
+                    <!-- Per-Category Progress Bars -->
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-slate-900">ความแม่นยำแยกตามหมวดหมู่</h3>
+                        <div id="resultsBreakdown" class="space-y-3"></div>
+                    </div>
+
+                    <!-- Tailored Study Recommendations -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+                        <h3 class="font-bold text-amber-900 mb-2 flex items-center gap-2">
+                            <span>💡</span> คำแนะนำการทบทวนเฉพาะบุคคล
+                        </h3>
+                        <ul id="studyRecommendations" class="list-disc pl-5 space-y-1.5 text-sm text-amber-900/90"></ul>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== CUSTOM RESET MODAL ==================== -->
+    <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+            <h3 class="text-lg font-bold text-slate-900">ยืนยันการล้างข้อมูล?</h3>
+            <p class="text-sm text-slate-600">คะแนน คำตอบ เรียงความ และความคืบหน้าทั้งหมดของคุณจะถูกลบออกเพื่อเริ่มฝึกทำใหม่</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="cancelResetBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200">ยกเลิก</button>
+                <button id="confirmResetBtn" class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700">ยืนยันล้างข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+    <script>
+        /* ==========================================================================
+           1. TEST DATA (AUTHENTIC ACADEMIC ENGLISH + THAI EXPLANATIONS)
+           ========================================================================== */
+        const AUDIO_SCRIPTS = {
+            part1: [
+                "Student: Good morning, Dr. Somchai. Thank you for meeting with me to discuss my thesis proposal on renewable energy adoption in rural northeastern Thailand.",
+                "Advisor: Good morning, Ploy. I reviewed your draft last night. Your literature review is quite thorough, especially the section comparing solar microgrids. However, I have a concern regarding your sampling methodology.",
+                "Student: Oh, is the sample size of 150 households too small?",
+                "Advisor: Actually, the number is reasonable for a master's thesis, but selecting households from only one district might introduce geographical bias. I recommend using stratified random sampling across at least three provinces to improve generalizability.",
+                "Student: That makes sense. Should I also revise my timeline since data collection will take longer?",
+                "Advisor: Yes, definitely. Push your data analysis phase back by three weeks, and submit the revised ethics approval form to the committee by next Friday."
+            ],
+            part2: [
+                "Welcome to today's mini-lecture on Research Methodology. In contemporary social sciences and health research, scholars increasingly rely on a mixed-methods design, which combines both quantitative and qualitative approaches within a single study.",
+                "The primary rationale behind this approach is triangulation. By cross-verifying statistical trends with in-depth interview data, researchers can enhance the validity of their findings and offset the inherent weaknesses of using only one method.",
+                "However, implementing a mixed-methods study requires careful planning. Researchers must decide on the sequence of data collection—for instance, whether to conduct surveys first and follow up with focus groups, a strategy known as an explanatory sequential design.",
+                "Finally, one of the most common pitfalls students encounter is failing to integrate the two datasets during the interpretation stage. Remember, merely presenting numbers and quotes in separate chapters does not constitute true mixed-methods research."
+            ]
+        };
+
+        const LISTENING_DATA = {
+            part1: [
+                {
+                    id: 'l1',
+                    question: '1. What is the main purpose of the student\'s meeting with Dr. Somchai?',
+                    options: [
+                        'To request an extension for her final thesis defense',
+                        'To receive feedback on her thesis proposal draft',
+                        'To ask for funding for solar microgrid equipment',
+                        'To complain about the ethics approval committee'
+                    ],
+                    answer: 1,
+                    explanation: 'นักศึกษากล่าวขอบคุณอาจารย์ที่นัดพบเพื่อหารือเรื่อง thesis proposal และอาจารย์ได้ให้ข้อเสนอแนะเกี่ยวกับร่างโครงร่างวิจัย (draft) ที่อ่านเมื่อคืน'
+                },
+                {
+                    id: 'l2',
+                    question: '2. What concern does the advisor raise about the student\'s methodology?',
+                    options: [
+                        'The literature review lacks recent studies.',
+                        'The sample size of 150 households is far too small.',
+                        'Collecting data from a single district may cause geographical bias.',
+                        'The survey questions are too difficult for rural residents.'
+                    ],
+                    answer: 2,
+                    explanation: 'อาจารย์ระบุว่าจำนวน 150 ครัวเรือนเหมาะสมแล้ว แต่การเลือกจากอำเภอเดียวอาจทำให้เกิดอคติทางภูมิศาสตร์ (geographical bias) จึงแนะนำให้ใช้ stratified random sampling'
+                },
+                {
+                    id: 'l3',
+                    question: '3. What must the student submit by next Friday?',
+                    options: [
+                        'The completed data analysis chapter',
+                        'A list of three selected provinces',
+                        'The revised ethics approval form',
+                        'A new literature review on solar energy'
+                    ],
+                    answer: 2,
+                    explanation: 'ในตอนท้ายอาจารย์ย้ำว่าให้ส่งแบบฟอร์มขอรับรองจริยธรรมการวิจัยฉบับแก้ไข (revised ethics approval form) ภายในวันศุกร์หน้า'
+                }
+            ],
+            part2: [
+                {
+                    id: 'l4',
+                    promptBefore: '4. The primary rationale for using a mixed-methods design is ',
+                    promptAfter: ', which helps cross-verify data.',
+                    acceptable: ['triangulation'],
+                    displayAnswer: 'triangulation',
+                    explanation: 'ผู้บรรยายระบุว่า "The primary rationale behind this approach is triangulation." (การตรวจสอบข้อมูลแบบสามเส้า)'
+                },
+                {
+                    id: 'l5',
+                    promptBefore: '5. Conducting surveys first and following up with focus groups is called an ',
+                    promptAfter: ' sequential design.',
+                    acceptable: ['explanatory'],
+                    displayAnswer: 'explanatory',
+                    explanation: 'ผู้บรรยายกล่าวว่า "...a strategy known as an explanatory sequential design."'
+                },
+                {
+                    id: 'l6',
+                    promptBefore: '6. A common pitfall is failing to ',
+                    promptAfter: ' the two datasets during the interpretation stage.',
+                    acceptable: ['integrate'],
+                    displayAnswer: 'integrate',
+                    explanation: 'ผู้บรรยายเตือนว่า "...failing to integrate the two datasets during the interpretation stage." (การไม่บูรณาการข้อมูลทั้งสองชุดเข้าด้วยกัน)'
+                }
+            ]
+        };
+
+        const READING_DATA = {
+            p1: [
+                {
+                    id: 'r1',
+                    type: 'mcq',
+                    question: '1. What is the main idea of Passage 1?',
+                    options: [
+                        'Clinical intuition is more reliable than randomized controlled trials in ICUs.',
+                        'Evidence-Based Practice improves critical care, though institutional barriers require structured solutions.',
+                        'Hospital-acquired infections can only be solved by hiring more nurses.',
+                        'Clinical librarians should replace doctors during ICU rounds.'
+                    ],
+                    answer: 1,
+                    explanation: 'บทความกล่าวถึงประโยชน์ของ EBP ในห้อง ICU (Paragraph A) อุปสรรคในการนำไปใช้จริง (Paragraph B) และแนวทางแก้ไขผ่านทีมสหวิชาชีพและโปรแกรมพี่เลี้ยง (Paragraph C)'
+                },
+                {
+                    id: 'r2',
+                    type: 'mcq',
+                    question: '2. In Paragraph B, the word "fraught" is closest in meaning to:',
+                    options: ['filled with difficulties', 'completely free from', 'rapidly improved', 'financially rewarded'],
+                    answer: 0,
+                    explanation: 'คำว่า "fraught with institutional and cognitive barriers" หมายถึง เต็มไปด้วยอุปสรรคหรือความยุ่งยาก (filled with difficulties)'
+                },
+                {
+                    id: 'r3',
+                    type: 'tfng',
+                    question: '3. "Clinical inertia" refers to practitioners\' hesitation to change existing treatment routines despite better evidence.',
+                    options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+                    answer: 0,
+                    explanation: 'TRUE — อ้างอิงจาก Paragraph B: "clinical inertia—the reluctance to alter established treatment habits even when newer guidelines demonstrate superior outcomes."'
+                },
+                {
+                    id: 'r4',
+                    type: 'tfng',
+                    question: '4. University hospitals are legally required to employ at least two clinical librarians in every ICU.',
+                    options: ['TRUE', 'FALSE', 'NOT GIVEN'],
+                    answer: 2,
+                    explanation: 'NOT GIVEN — บทความกล่าวเพียงว่าโรงพยาบาลชั้นนำเริ่มนำบรรณารักษ์คลินิกเข้าร่วมใน ICU rounds แต่ไม่ได้กล่าวถึงข้อกำหนดทางกฎหมายหรือจำนวนขั้นต่ำ'
+                }
+            ],
+            p2: [
+                {
+                    id: 'r5',
+                    type: 'mcq',
+                    question: '5. In Paragraph B, what does the pronoun "they" refer to?',
+                    options: ['pedestrian walkways', 'water bodies', 'native tree species with broad crowns', 'passive cooling strategies'],
+                    answer: 2,
+                    explanation: 'อ้างอิงจากประโยคใน Paragraph B: "Notably, native tree species with broad crowns are preferred because they require minimal irrigation..." ดังนั้น they แทน native tree species with broad crowns'
+                },
+                {
+                    id: 'r6',
+                    type: 'mcq',
+                    question: '6. What can be inferred from Paragraph C about ecological landscaping on campuses?',
+                    options: [
+                        'It is too expensive for Southeast Asian universities to maintain.',
+                        'It contributes to both energy savings and student interaction.',
+                        'It only improves the visual appearance of university buildings.',
+                        'It eliminates the need for indoor classrooms.'
+                    ],
+                    answer: 1,
+                    explanation: 'Paragraph C ระบุว่าพื้นที่ร่มรื่นช่วยส่งเสริมการแลกเปลี่ยนทางวิชาการ (scholarly collaboration) และถูกมองว่าเป็นโครงสร้างพื้นฐานสำคัญสำหรับการอนุรักษ์พลังงาน (energy conservation)'
+                },
+                {
+                    id: 'r7',
+                    type: 'dropdown',
+                    question: '7. Summary Completion: Dense concrete structures and asphalt surfaces trap solar heat, causing urban campus temperatures to be higher than nearby ________.',
+                    options: ['mechanical cooling units', 'rural landscapes', 'academic seminars', 'ventilation corridors'],
+                    answer: 1,
+                    explanation: 'อ้างอิงจาก Paragraph A: "...elevating local ambient temperatures by up to 4 degrees Celsius compared to surrounding rural landscapes."'
+                },
+                {
+                    id: 'r8',
+                    type: 'dropdown',
+                    question: '8. Summary Completion: Rather than relying solely on mechanical cooling, landscape architects advocate ________ such as permeable pavements and tree canopies.',
+                    options: ['passive cooling strategies', 'solar radiation', 'urban heat islands', 'aesthetic enhancements'],
+                    answer: 0,
+                    explanation: 'อ้างอิงจาก Paragraph B: "Contemporary landscape architects argue that passive cooling strategies offer a far more sustainable remedy..."'
+                }
+            ]
+        };
+
+        const GRAMMAR_DATA = [
+            {
+                id: 'g1',
+                type: 'error',
+                label: 'Error Identification (คลิกเลือกส่วนที่ผิดหลักไวยากรณ์)',
+                segments: [
+                    { key: 'A', text: 'The results' },
+                    { text: ' of the longitudinal clinical trial ' },
+                    { key: 'B', text: 'demonstrates' },
+                    { text: ' a statistically significant correlation ' },
+                    { key: 'C', text: 'between' },
+                    { text: ' sleep deprivation and ' },
+                    { key: 'D', text: 'cognitive decline.' }
+                ],
+                answer: 'B',
+                explanation: 'ประธานของประโยคคือ "The results" (พหูพจน์) ดังนั้นกริยาต้องเป็นรูปพหูพจน์คือ "demonstrate" (ไม่เติม s)'
+            },
+            {
+                id: 'g2',
+                type: 'error',
+                label: 'Error Identification (คลิกเลือกส่วนที่ผิดหลักไวยากรณ์)',
+                segments: [
+                    { key: 'A', text: 'Despite' },
+                    { text: ' the researchers ' },
+                    { key: 'B', text: 'collected' },
+                    { text: ' extensive qualitative data, they were ' },
+                    { key: 'C', text: 'unable to' },
+                    { text: ' establish a ' },
+                    { key: 'D', text: 'definitive causal link.' }
+                ],
+                answer: 'A',
+                explanation: '"Despite" เป็นคำบุพบท (Preposition) ต้องตามด้วยคำนามหรือนามวลี ไม่สามารถตามด้วยประโยค (Subject + Verb) ได้ ในที่นี้ต้องเปลี่ยนเป็น "Although" หรือ "Even though"'
+            },
+            {
+                id: 'g3',
+                type: 'mcq',
+                label: 'Academic Vocabulary in Context',
+                question: '3. To ensure the reliability of the questionnaire, the research team conducted a pilot study to ________ any ambiguous items before full-scale distribution.',
+                options: ['aggravate', 'eliminate', 'fabricate', 'accumulate'],
+                answer: 1,
+                explanation: 'eliminate แปลว่า กำจัด/ตัดออก ซึ่งสอดคล้องกับบริบทของการทำ pilot study เพื่อตัดข้อคำถามที่กำกวม (ambiguous items) ออกไป'
+            },
+            {
+                id: 'g4',
+                type: 'mcq',
+                label: 'Academic Vocabulary in Context',
+                question: '4. The rapid expansion of agricultural land has had a ________ effect on local biodiversity, threatening several endemic species.',
+                options: ['detrimental', 'negligible', 'reciprocal', 'ambivalent'],
+                answer: 0,
+                explanation: 'detrimental แปลว่า เป็นอันตราย/ส่งผลเสีย สอดคล้องกับส่วนขยายที่บอกว่าคุกคามสิ่งมีชีวิตเฉพาะถิ่น (threatening several endemic species)'
+            },
+            {
+                id: 'g5',
+                type: 'mcq',
+                label: 'Academic Transition Words',
+                question: '5. Initial laboratory tests showed promising antibacterial properties; ________, subsequent human trials failed to replicate those outcomes.',
+                options: ['furthermore', 'consequently', 'nevertheless', 'similarly'],
+                answer: 2,
+                explanation: 'ประโยคหน้า (ผลในห้องแล็บดี) และประโยคหลัง (การทดลองในมนุษย์ไม่ได้ผลเหมือนเดิม) มีความหมายขัดแย้งกัน จึงต้องใช้คำเชื่อมแสดงความขัดแย้งคือ "nevertheless" (อย่างไรก็ตาม)'
+            },
+            {
+                id: 'g6',
+                type: 'mcq',
+                label: 'Academic Paraphrasing',
+                question: '6. Which sentence best paraphrases: "Universities must invest in digital infrastructure so that remote learners are not left behind"?',
+                options: [
+                    'Remote learners should pay for their own digital infrastructure at universities.',
+                    'Higher education institutions need to fund technological resources to ensure equitable access for distance students.',
+                    'Universities have already solved all problems related to remote learning.',
+                    'Digital infrastructure is less important than traditional campus libraries.'
+                ],
+                answer: 1,
+                explanation: 'ข้อ B ถอดความได้ตรงความหมายเดิมและใช้ภาษาวิชาการได้อย่างเหมาะสม (Universities -> Higher education institutions, invest -> fund, not left behind -> ensure equitable access)'
+            }
+        ];
+
+        const WRITING_PART_A_DATA = [
+            {
+                id: 'w1',
+                question: '1. Select the most effective TOPIC SENTENCE for a body paragraph discussing how peer review improves academic publishing:',
+                options: [
+                    'Peer review is something that professors do in their free time.',
+                    'The peer-review process plays a vital role in maintaining the credibility and methodological rigor of scholarly publications.',
+                    'In conclusion, many journals reject articles every year.',
+                    'For example, reviewers often check statistical calculations.'
+                ],
+                answer: 1,
+                explanation: 'Topic sentence ที่ดีต้องระบุหัวข้อ (Peer-review process) และแนวคิดหลัก (controlling idea) อย่างชัดเจนและใช้โทนภาษาวิชาการ'
+            },
+            {
+                id: 'w2',
+                question: '2. Which sentence is written in the most appropriate ACADEMIC TONE?',
+                options: [
+                    'A lot of students can\'t finish their essays on time because they procrastinate too much.',
+                    'You should definitely avoid using Wikipedia when you write a research paper.',
+                    'Empirical studies indicate that inadequate time management significantly impairs undergraduate writing performance.',
+                    'Basically, bad grammar ruins your whole grade in university exams.'
+                ],
+                answer: 2,
+                explanation: 'ข้อ C หลีกเลี่ยงการใช้คำย่อ (can\'t), สรรพนามบุรุษที่ 2 (you), และภาษาพูด (a lot of, basically) โดยใช้โครงสร้างภาษาวิชาการที่ชัดเจนและเป็นกลาง'
+            },
+            {
+                id: 'w3',
+                question: '3. Select the best CONCLUDING SENTENCE for a paragraph about the benefits of bilingual education:',
+                options: [
+                    'Furthermore, learning a second language requires memorizing vocabulary.',
+                    'Therefore, integrating bilingual curricula not only enhances cognitive flexibility but also prepares graduates for a globalized workforce.',
+                    'I really like studying English and Thai at the same time.',
+                    'However, some schools do not have enough bilingual teachers.'
+                ],
+                answer: 1,
+                explanation: 'Concluding sentence ที่ดีควรสรุปประเด็นหลักของย่อหน้าด้วยคำเชื่อมสรุป (Therefore) โดยไม่เปิดประเด็นใหม่ที่ขัดแย้งกัน'
+            }
+        ];
+
+        const SPEAKING_PART1_DATA = [
+            {
+                q: '1. What is your major or field of study, and why did you choose it?',
+                model: '"I am currently pursuing a degree in Public Health. I chose this field because I am passionate about preventative medicine and wanted to understand how community-level interventions can improve long-term health outcomes."'
+            },
+            {
+                q: '2. How do you usually manage your time when preparing for major university exams?',
+                model: '"I typically create a structured revision schedule three weeks prior to exams. I prioritize challenging subjects in the morning when my concentration is highest, and I use active recall techniques rather than passive rereading."'
+            },
+            {
+                q: '3. Do you prefer working independently or collaborating in a research group? Why?',
+                model: '"While independent work allows for deep focus, I generally prefer collaborating in a research group. Exchanging diverse perspectives often uncovers methodological blind spots and leads to more innovative solutions."'
+            }
+        ];
+
+        /* ==========================================================================
+           2. APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+           ========================================================================== */
+        const STORAGE_KEY = 'kku_aelt_review_state_v1';
+        let state = {
+            currentTab: 'dashboard',
+            submitted: { listening: false, reading: false, grammar: false, writingA: false },
+            scores: { listening: 0, reading: 0, grammar: 0, writingA: 0 },
+            answers: { listening: {}, reading: {}, grammar: {}, writingA: {} },
+            essayText: '',
+            writingRubric: {},
+            speakingRubric: {}
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn('Could not load state from localStorage:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn('Could not save state to localStorage:', e);
+            }
+        }
+
+        /* ==========================================================================
+           3. UI HELPERS & NAVIGATION
+           ========================================================================== */
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
+        }
+
+        function toggleElement(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function switchTab(tabName) {
+            state.currentTab = tabName;
+            saveState();
+
+            // Stop any active speech synthesis when switching away from listening
+            if (tabName !== 'listening' && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                hideAllWaves();
+            }
+
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`tab-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabName) {
+                    btn.classList.add('bg-kku-soft', 'text-kku', 'font-bold');
+                    btn.classList.remove('text-slate-600', 'hover:bg-slate-50');
+                } else {
+                    btn.classList.remove('bg-kku-soft', 'text-kku', 'font-bold');
+                    btn.classList.add('text-slate-600', 'hover:bg-slate-50');
+                }
+            });
+
+            // Close mobile menu if open
+            if (window.innerWidth < 1024) {
+                document.getElementById('sidebarNav').classList.add('hidden');
+            }
+
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'results') renderResults();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchReadingPassage(num) {
+            const p1 = document.getElementById('reading-passage-1');
+            const p2 = document.getElementById('reading-passage-2');
+            const b1 = document.getElementById('btn-passage-1');
+            const b2 = document.getElementById('btn-passage-2');
+            if (num === 1) {
+                p1.classList.remove('hidden'); p2.classList.add('hidden');
+                b1.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-kku text-white transition';
+                b2.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            } else {
+                p2.classList.remove('hidden'); p1.classList.add('hidden');
+                b2.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-kku text-white transition';
+                b1.className = 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition';
+            }
+        }
+
+        /* ==========================================================================
+           4. RENDERING QUESTIONS & SECTIONS
+           ========================================================================== */
+        function renderAllSections() {
+            renderListening();
+            renderReading();
+            renderGrammar();
+            renderWriting();
+            renderSpeaking();
+            updateGlobalProgress();
+        }
+
+        function getBandEstimate(score, maxScore) {
+            const pct = maxScore > 0 ? (score / maxScore) * 100 : 0;
+            if (pct >= 85) return { band: 'Band 5', desc: 'ระดับดีเยี่ยม (Expert Academic User)' };
+            if (pct >= 70) return { band: 'Band 4', desc: 'ระดับดี (Very Good Academic User)' };
+            if (pct >= 55) return { band: 'Band 3', desc: 'ระดับปานกลาง (Competent Academic User)' };
+            if (pct >= 40) return { band: 'Band 2', desc: 'ระดับพื้นฐาน (Modest Academic User)' };
+            return { band: 'Band 1', desc: 'ระดับเริ่มต้น (Basic Academic User)' };
+        }
+
+        function updateGlobalProgress() {
+            const completedCats = ['listening', 'reading', 'grammar', 'writingA'].filter(k => state.submitted[k]).length;
+            const pct = Math.round((completedCats / 4) * 100);
+            document.getElementById('headerProgressText').textContent = `${pct}%`;
+            document.getElementById('headerProgressBar').style.width = `${pct}%`;
+
+            // Update sidebar badges
+            document.getElementById('badge-listening').textContent = state.submitted.listening ? `${state.scores.listening}/6` : '0/6';
+            document.getElementById('badge-reading').textContent = state.submitted.reading ? `${state.scores.reading}/8` : '0/8';
+            document.getElementById('badge-grammar').textContent = state.submitted.grammar ? `${state.scores.grammar}/6` : '0/6';
+            document.getElementById('badge-writing').textContent = state.submitted.writingA ? `${state.scores.writingA}/3` : '0/3';
+        }
+
+        function renderDashboard() {
+            const totalScore = state.scores.listening + state.scores.reading + state.scores.grammar + state.scores.writingA;
+            const anySubmitted = Object.values(state.submitted).some(Boolean);
+            const bandInfo = anySubmitted ? getBandEstimate(totalScore, 23) : { band: '-', desc: '' };
+
+            document.getElementById('dashBandScore').textContent = bandInfo.band;
+            document.getElementById('dashTotalScore').textContent = `คะแนนรวม: ${totalScore} / 23`;
+
+            const cards = [
+                {
+                    tab: 'listening', icon: '🎧', title: '1. Listening Comprehension',
+                    desc: 'บทสนทนาเชิงวิชาการ & เลกเชอร์เติมคำ พร้อมระบบเสียง Web Speech',
+                    status: state.submitted.listening ? `ทำแล้ว (${state.scores.listening}/6 คะแนน)` : '6 ข้อ • ยังไม่ทำ',
+                    done: state.submitted.listening
+                },
+                {
+                    tab: 'reading', icon: '📖', title: '2. Reading Comprehension',
+                    desc: 'บทความวิชาการ 2 เรื่อง (Healthcare & Sustainable Campus)',
+                    status: state.submitted.reading ? `ทำแล้ว (${state.scores.reading}/8 คะแนน)` : '8 ข้อ • ยังไม่ทำ',
+                    done: state.submitted.reading
+                },
+                {
+                    tab: 'grammar', icon: '✍️', title: '3. Grammar & Vocabulary',
+                    desc: 'Error Identification, ศัพท์วิชาการ และ Paraphrasing',
+                    status: state.submitted.grammar ? `ทำแล้ว (${state.scores.grammar}/6 คะแนน)` : '6 ข้อ • ยังไม่ทำ',
+                    done: state.submitted.grammar
+                },
+                {
+                    tab: 'writing', icon: '📝', title: '4. Academic Writing',
+                    desc: 'โครงสร้างย่อหน้า (3 ข้อ) + ฝึกเขียน Essay พร้อมคลังวลี',
+                    status: state.submitted.writingA ? `Part A: ${state.scores.writingA}/3 คะแนน` : '3 ข้อ + Essay',
+                    done: state.submitted.writingA
+                },
+                {
+                    tab: 'speaking', icon: '🎙️', title: '5. Academic Speaking',
+                    desc: 'สัมภาษณ์วิชาการ & Cue Card พร้อมจับเวลาและอัดเสียง',
+                    status: 'โหมดฝึกปฏิบัติ',
+                    done: false
+                }
+            ];
+
+            const container = document.getElementById('dashboardCards');
+            container.innerHTML = cards.map(c => `
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:shadow-md hover:border-kku-border transition flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="w-10 h-10 rounded-xl bg-kku-soft flex items-center justify-center text-xl">${c.icon}</span>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-full ${c.done ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}">${c.status}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900">${c.title}</h4>
+                        <p class="text-xs text-slate-500 mt-1 leading-relaxed">${c.desc}</p>
+                    </div>
+                    <button onclick="switchTab('${c.tab}')" class="w-full py-2 rounded-xl bg-slate-50 hover:bg-kku hover:text-white text-kku font-semibold text-sm transition border border-slate-200 hover:border-kku">
+                        เข้าสู่แบบทดสอบ →
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        /* ---------------- LISTENING ---------------- */
+        function renderListening() {
+            // Render scripts
+            document.getElementById('script-text-part1').innerHTML = AUDIO_SCRIPTS.part1.map(line => `<p>${line}</p>`).join('');
+            document.getElementById('script-text-part2').innerHTML = AUDIO_SCRIPTS.part2.map(line => `<p>${line}</p>`).join('');
+
+            // Part 1 MCQ
+            const p1El = document.getElementById('listening-part1-questions');
+            p1El.innerHTML = LISTENING_DATA.part1.map(q => {
+                const userAns = state.answers.listening[q.id];
+                const isSub = state.submitted.listening;
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+                        <p class="font-en font-semibold text-sm text-slate-900 mb-3">${q.question}</p>
+                        <div class="space-y-2">
+                            ${q.options.map((opt, idx) => {
+                                let cls = 'border-slate-200 hover:bg-slate-50';
+                                if (isSub) {
+                                    if (idx === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                                    else if (userAns === idx && idx !== q.answer) cls = 'border-red-400 bg-red-50 text-red-900';
+                                } else if (userAns === idx) {
+                                    cls = 'border-kku bg-kku-soft text-kku-dark font-medium';
+                                }
+                                return `
+                                    <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition font-en text-sm ${cls}">
+                                        <input type="radio" name="${q.id}" value="${idx}" ${userAns === idx ? 'checked' : ''} ${isSub ? 'disabled' : ''}
+                                            onchange="setAnswer('listening', '${q.id}', ${idx})" class="accent-kku w-4 h-4">
+                                        <span>${opt}</span>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${isSub ? `<div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong>คำอธิบาย:</strong> ${q.explanation}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            // Part 2 Fill-in-the-blank
+            const p2El = document.getElementById('listening-part2-questions');
+            p2El.innerHTML = LISTENING_DATA.part2.map(q => {
+                const userAns = state.answers.listening[q.id] || '';
+                const isSub = state.submitted.listening;
+                const isCorrect = isSub && q.acceptable.includes(userAns.trim().toLowerCase());
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+                        <div class="font-en text-sm text-slate-900 leading-relaxed flex flex-wrap items-center gap-1.5">
+                            <span>${q.promptBefore}</span>
+                            <input type="text" value="${userAns}" ${isSub ? 'disabled' : ''}
+                                oninput="setAnswer('listening', '${q.id}', this.value)"
+                                placeholder="พิมพ์คำตอบ..."
+                                class="px-3 py-1 rounded-lg border text-sm font-semibold w-40 outline-none ${
+                                    isSub
+                                        ? (isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-red-400 bg-red-50 text-red-800')
+                                        : 'border-slate-300 focus:border-kku'
+                                }">
+                            <span>${q.promptAfter}</span>
+                        </div>
+                        ${isSub ? `
+                            <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                                <span class="font-bold ${isCorrect ? 'text-emerald-700' : 'text-red-600'}">${isCorrect ? '✓ ถูกต้อง' : `✗ คำตอบที่ถูกต้อง: ${q.displayAnswer}`}</span> — ${q.explanation}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            if (state.submitted.listening) {
+                document.getElementById('listeningStatusPill').textContent = `ได้ ${state.scores.listening} / 6 คะแนน`;
+                document.getElementById('listeningStatusPill').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+                document.getElementById('listeningScoreMsg').textContent = `คะแนนหมวดการฟังของคุณ: ${state.scores.listening} / 6`;
+                document.getElementById('script-box-part1').classList.remove('hidden');
+                document.getElementById('script-box-part2').classList.remove('hidden');
+                document.getElementById('submitListeningBtn').classList.add('hidden');
+            }
+        }
+
+        function submitListening() {
+            let score = 0;
+            LISTENING_DATA.part1.forEach(q => {
+                if (state.answers.listening[q.id] === q.answer) score++;
+            });
+            LISTENING_DATA.part2.forEach(q => {
+                const val = (state.answers.listening[q.id] || '').trim().toLowerCase();
+                if (q.acceptable.includes(val)) score++;
+            });
+            state.scores.listening = score;
+            state.submitted.listening = true;
+            saveState();
+            renderListening();
+            updateGlobalProgress();
+            showToast(`ตรวจคำตอบหมวดการฟังแล้ว: ได้ ${score}/6 คะแนน`);
+        }
+
+        /* ---------------- READING ---------------- */
+        function renderReading() {
+            const renderList = (questions, containerId) => {
+                const el = document.getElementById(containerId);
+                const isSub = state.submitted.reading;
+                el.innerHTML = questions.map(q => {
+                    const userAns = state.answers.reading[q.id];
+                    if (q.type === 'dropdown') {
+                        const isCorrect = isSub && Number(userAns) === q.answer;
+                        return `
+                            <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+                                <p class="font-en font-semibold text-sm text-slate-900 mb-3">${q.question}</p>
+                                <select ${isSub ? 'disabled' : ''} onchange="setAnswer('reading', '${q.id}', Number(this.value))"
+                                    class="w-full p-2.5 rounded-xl border font-en text-sm outline-none ${
+                                        isSub ? (isCorrect ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-red-400 bg-red-50 text-red-900') : 'border-slate-300 focus:border-kku'
+                                    }">
+                                    <option value="">-- เลือกคำตอบ --</option>
+                                    ${q.options.map((opt, idx) => `<option value="${idx}" ${userAns === idx ? 'selected' : ''}>${opt}</option>`).join('')}
+                                </select>
+                                ${isSub ? `
+                                    <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                                        <span class="font-bold ${isCorrect ? 'text-emerald-700' : 'text-red-600'}">${isCorrect ? '✓ ถูกต้อง' : `✗ เฉลย: ${q.options[q.answer]}`}</span> — ${q.explanation}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+                            <p class="font-en font-semibold text-sm text-slate-900 mb-3">${q.question}</p>
+                            <div class="space-y-2">
+                                ${q.options.map((opt, idx) => {
+                                    let cls = 'border-slate-200 hover:bg-slate-50';
+                                    if (isSub) {
+                                        if (idx === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                                        else if (userAns === idx && idx !== q.answer) cls = 'border-red-400 bg-red-50 text-red-900';
+                                    } else if (userAns === idx) {
+                                        cls = 'border-kku bg-kku-soft text-kku-dark font-medium';
+                                    }
+                                    return `
+                                        <label class="flex items-center gap-3 p-2.5 rounded-xl border cursor-pointer transition font-en text-sm ${cls}">
+                                            <input type="radio" name="${q.id}" value="${idx}" ${userAns === idx ? 'checked' : ''} ${isSub ? 'disabled' : ''}
+                                                onchange="setAnswer('reading', '${q.id}', ${idx})" class="accent-kku w-4 h-4">
+                                            <span>${opt}</span>
+                                        </label>
+                                    `;
+                                }).join('')}
+                            </div>
+                            ${isSub ? `<div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong>คำอธิบาย:</strong> ${q.explanation}</div>` : ''}
+                        </div>
+                    `;
+                }).join('');
+            };
+
+            renderList(READING_DATA.p1, 'reading-p1-questions');
+            renderList(READING_DATA.p2, 'reading-p2-questions');
+
+            if (state.submitted.reading) {
+                document.getElementById('readingStatusPill').textContent = `ได้ ${state.scores.reading} / 8 คะแนน`;
+                document.getElementById('readingStatusPill').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+                document.getElementById('readingScoreMsg').textContent = `คะแนนหมวดการอ่านของคุณ: ${state.scores.reading} / 8`;
+                document.getElementById('submitReadingBtn').classList.add('hidden');
+            }
+        }
+
+        function submitReading() {
+            let score = 0;
+            [...READING_DATA.p1, ...READING_DATA.p2].forEach(q => {
+                if (state.answers.reading[q.id] === q.answer) score++;
+            });
+            state.scores.reading = score;
+            state.submitted.reading = true;
+            saveState();
+            renderReading();
+            updateGlobalProgress();
+            showToast(`ตรวจคำตอบหมวดการอ่านแล้ว: ได้ ${score}/8 คะแนน`);
+        }
+
+        /* ---------------- GRAMMAR & VOCAB ---------------- */
+        function renderGrammar() {
+            const el = document.getElementById('grammar-questions');
+            const isSub = state.submitted.grammar;
+
+            el.innerHTML = GRAMMAR_DATA.map((q, index) => {
+                const userAns = state.answers.grammar[q.id];
+                if (q.type === 'error') {
+                    const isCorrect = isSub && userAns === q.answer;
+                    return `
+                        <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white">
+                            <span class="inline-block text-xs font-semibold text-kku bg-kku-soft px-2.5 py-0.5 rounded-md mb-2">${index + 1}. ${q.label}</span>
+                            <p class="font-en text-sm sm:text-base text-slate-900 leading-loose">
+                                ${q.segments.map(seg => {
+                                    if (!seg.key) return `<span>${seg.text}</span>`;
+                                    let extra = '';
+                                    if (isSub) {
+                                        if (seg.key === q.answer) extra = '!bg-emerald-600 !text-white !border-emerald-600';
+                                        else if (userAns === seg.key) extra = '!bg-red-500 !text-white !border-red-500';
+                                    } else if (userAns === seg.key) {
+                                        extra = 'selected';
+                                    }
+                                    return `<button type="button" ${isSub ? 'disabled' : ''} onclick="setAnswer('grammar', '${q.id}', '${seg.key}'); renderGrammar();" class="err-segment font-medium mx-0.5 ${extra}"><sup class="text-[10px] mr-0.5 font-bold">(${seg.key})</sup>${seg.text}</button>`;
+                                }).join('')}
+                            </p>
+                            ${isSub ? `
+                                <div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                                    <span class="font-bold ${isCorrect ? 'text-emerald-700' : 'text-red-600'}">${isCorrect ? '✓ ถูกต้อง' : `✗ เฉลย: ส่วน (${q.answer})`}</span> — ${q.explanation}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-white">
+                        <span class="inline-block text-xs font-semibold text-kku bg-kku-soft px-2.5 py-0.5 rounded-md mb-2">${q.label}</span>
+                        <p class="font-en font-semibold text-sm text-slate-900 mb-3">${q.question}</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${q.options.map((opt, idx) => {
+                                let cls = 'border-slate-200 hover:bg-slate-50';
+                                if (isSub) {
+                                    if (idx === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                                    else if (userAns === idx && idx !== q.answer) cls = 'border-red-400 bg-red-50 text-red-900';
+                                } else if (userAns === idx) {
+                                    cls = 'border-kku bg-kku-soft text-kku-dark font-medium';
+                                }
+                                return `
+                                    <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition font-en text-sm ${cls}">
+                                        <input type="radio" name="${q.id}" value="${idx}" ${userAns === idx ? 'checked' : ''} ${isSub ? 'disabled' : ''}
+                                            onchange="setAnswer('grammar', '${q.id}', ${idx})" class="accent-kku w-4 h-4">
+                                        <span>${opt}</span>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${isSub ? `<div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong>คำอธิบาย:</strong> ${q.explanation}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            if (state.submitted.grammar) {
+                document.getElementById('grammarStatusPill').textContent = `ได้ ${state.scores.grammar} / 6 คะแนน`;
+                document.getElementById('grammarStatusPill').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+                document.getElementById('grammarScoreMsg').textContent = `คะแนนหมวดไวยากรณ์และคำศัพท์: ${state.scores.grammar} / 6`;
+                document.getElementById('submitGrammarBtn').classList.add('hidden');
+            }
+        }
+
+        function submitGrammar() {
+            let score = 0;
+            GRAMMAR_DATA.forEach(q => {
+                if (state.answers.grammar[q.id] === q.answer) score++;
+            });
+            state.scores.grammar = score;
+            state.submitted.grammar = true;
+            saveState();
+            renderGrammar();
+            updateGlobalProgress();
+            showToast(`ตรวจคำตอบหมวดไวยากรณ์แล้ว: ได้ ${score}/6 คะแนน`);
+        }
+
+        /* ---------------- WRITING ---------------- */
+        function renderWriting() {
+            const el = document.getElementById('writing-partA-questions');
+            const isSub = state.submitted.writingA;
+
+            el.innerHTML = WRITING_PART_A_DATA.map(q => {
+                const userAns = state.answers.writingA[q.id];
+                return `
+                    <div class="p-4 rounded-2xl border border-slate-200 bg-white">
+                        <p class="font-en font-semibold text-sm text-slate-900 mb-3">${q.question}</p>
+                        <div class="space-y-2">
+                            ${q.options.map((opt, idx) => {
+                                let cls = 'border-slate-200 hover:bg-slate-50';
+                                if (isSub) {
+                                    if (idx === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium';
+                                    else if (userAns === idx && idx !== q.answer) cls = 'border-red-400 bg-red-50 text-red-900';
+                                } else if (userAns === idx) {
+                                    cls = 'border-kku bg-kku-soft text-kku-dark font-medium';
+                                }
+                                return `
+                                    <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition font-en text-sm ${cls}">
+                                        <input type="radio" name="${q.id}" value="${idx}" ${userAns === idx ? 'checked' : ''} ${isSub ? 'disabled' : ''}
+                                            onchange="setAnswer('writingA', '${q.id}', ${idx})" class="accent-kku w-4 h-4">
+                                        <span>${opt}</span>
+                                    </label>
+                                `;
+                            }).join('')}
+                        </div>
+                        ${isSub ? `<div class="mt-3 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700"><strong>คำอธิบาย:</strong> ${q.explanation}</div>` : ''}
+                    </div>
+                `;
+            }).join('');
+
+            if (state.submitted.writingA) {
+                document.getElementById('writingStatusPill').textContent = `ได้ ${state.scores.writingA} / 3 คะแนน`;
+                document.getElementById('writingStatusPill').className = 'px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700';
+                document.getElementById('writingScoreMsg').textContent = `คะแนน Writing Part A: ${state.scores.writingA} / 3`;
+                document.getElementById('submitWritingBtn').classList.add('hidden');
+            }
+
+            // Restore essay & rubric
+            const essayInput = document.getElementById('essayInput');
+            essayInput.value = state.essayText || '';
+            updateWordCount();
+
+            document.querySelectorAll('.writing-rubric').forEach(cb => {
+                cb.checked = !!state.writingRubric[cb.dataset.key];
+            });
+        }
+
+        function submitWritingPartA() {
+            let score = 0;
+            WRITING_PART_A_DATA.forEach(q => {
+                if (state.answers.writingA[q.id] === q.answer) score++;
+            });
+            state.scores.writingA = score;
+            state.submitted.writingA = true;
+            saveState();
+            renderWriting();
+            updateGlobalProgress();
+            showToast(`ตรวจคำตอบ Writing Part A แล้ว: ได้ ${score}/3 คะแนน`);
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('essayInput').value;
+            state.essayText = text;
+            saveState();
+
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const chars = text.length;
+            const badge = document.getElementById('wordCountBadge');
+            badge.textContent = `${words} คำ (เป้าหมาย: 200–250)`;
+            if (words >= 200 && words <= 250) {
+                badge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+            } else if (words > 250) {
+                badge.className = 'px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold';
+            } else {
+                badge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-700';
+            }
+            document.getElementById('charCountBadge').textContent = `${chars} ตัวอักษร`;
+        }
+
+        /* ---------------- SPEAKING ---------------- */
+        function renderSpeaking() {
+            const el = document.getElementById('speaking-part1-list');
+            el.innerHTML = SPEAKING_PART1_DATA.map((item, idx) => `
+                <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50">
+                    <p class="font-en font-semibold text-sm text-slate-900">${item.q}</p>
+                    <button onclick="toggleElement('sp-model-${idx}')" class="mt-2 text-xs font-semibold text-kku hover:underline">ดูตัวอย่างคำตอบ (Model Answer)</button>
+                    <div id="sp-model-${idx}" class="hidden mt-2 p-3 bg-white rounded-xl border border-slate-200 font-en text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        ${item.model}
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.speaking-rubric').forEach(cb => {
+                cb.checked = !!state.speakingRubric[cb.dataset.key];
+            });
+        }
+
+        /* ---------------- RESULTS ---------------- */
+        function renderResults() {
+            const total = state.scores.listening + state.scores.reading + state.scores.grammar + state.scores.writingA;
+            const pct = Math.round((total / 23) * 100);
+            const completed = ['listening', 'reading', 'grammar', 'writingA'].filter(k => state.submitted[k]).length;
+            const bandInfo = completed > 0 ? getBandEstimate(total, 23) : { band: '-', desc: 'กรุณาทำแบบทดสอบอย่างน้อย 1 หมวด' };
+
+            document.getElementById('resBandTitle').textContent = bandInfo.band;
+            document.getElementById('resBandDesc').textContent = bandInfo.desc;
+            document.getElementById('resTotalScore').textContent = `${total} / 23`;
+            document.getElementById('resPercent').textContent = `${pct}% ความแม่นยำ`;
+            document.getElementById('resCompletedCount').textContent = `${completed} / 4`;
+
+            const cats = [
+                { key: 'listening', name: '1. Listening Comprehension', max: 6, tip: 'ฝึกฟังเลกเชอร์ภาษาอังกฤษเชิงวิชาการและจด Keyword สำคัญ (Note-taking) เพื่อจับใจความและเติมคำให้แม่นยำขึ้น' },
+                { key: 'reading', name: '2. Reading Comprehension', max: 8, tip: 'ฝึกเทคนิค Skimming & Scanning และแยกความแตกต่างระหว่าง FALSE กับ NOT GIVEN ให้ชัดเจนโดยอิงหลักฐานในบทความเท่านั้น' },
+                { key: 'grammar', name: '3. Academic Grammar & Vocabulary', max: 6, tip: 'ทบทวนเรื่อง Subject-Verb Agreement, คำเชื่อมแสดงความขัดแย้ง (Conjunctions/Prepositions) และคำศัพท์กลุ่ม Academic Word List (AWL)' },
+                { key: 'writingA', name: '4. Academic Writing (Part A)', max: 3, tip: 'ทบทวนโครงสร้างย่อหน้า (Topic/Concluding Sentence) และหลีกเลี่ยงการใช้ภาษาพูดหรือคำย่อในงานเขียนวิชาการ' }
+            ];
+
+            document.getElementById('resultsBreakdown').innerHTML = cats.map(c => {
+                const s = state.scores[c.key];
+                const sub = state.submitted[c.key];
+                const p = sub ? Math.round((s / c.max) * 100) : 0;
+                return `
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-medium text-slate-800">${c.name}</span>
+                            <span class="font-semibold ${sub ? 'text-slate-900' : 'text-slate-400'}">${sub ? `${s}/${c.max} (${p}%)` : 'ยังไม่ส่งคำตอบ'}</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="h-full ${p >= 70 ? 'bg-emerald-500' : (p >= 50 ? 'bg-amber-500' : 'bg-kku')} transition-all duration-500" style="width: ${p}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const recs = [];
+            cats.forEach(c => {
+                if (!state.submitted[c.key]) {
+                    recs.push(`คุณยังไม่ได้ส่งคำตอบในหมวด <strong>${c.name}</strong> แนะนำให้ลองทำเพื่อประเมินผลอย่างครบถ้วน`);
+                } else if ((state.scores[c.key] / c.max) < 0.7) {
+                    recs.push(`<strong>${c.name}:</strong> ${c.tip}`);
+                }
+            });
+            if (recs.length === 0) {
+                recs.push('ยอดเยี่ยมมาก! คุณทำคะแนนได้สูงกว่า 70% ในทุกหมวดปรนัย แนะนำให้ฝึกเขียน Essay ในหมวด Writing Part B และฝึกจับเวลาพูดในหมวด Speaking เพิ่มเติมเพื่อความมั่นใจสูงสุดในการสอบจริง');
+            }
+            document.getElementById('studyRecommendations').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+        }
+
+        function setAnswer(section, qId, value) {
+            state.answers[section][qId] = value;
+            saveState();
+        }
+
+        /* ==========================================================================
+           5. WEB SPEECH API (LISTENING AUDIO PLAYER)
+           ========================================================================== */
+        function hideAllWaves() {
+            document.getElementById('wave-part1').classList.add('hidden');
+            document.getElementById('wave-part1').classList.remove('flex');
+            document.getElementById('wave-part2').classList.add('hidden');
+            document.getElementById('wave-part2').classList.remove('flex');
+        }
+
+        function playAudio(partKey) {
+            if (!('speechSynthesis' in window)) {
+                showToast('เบราว์เซอร์ของคุณไม่รองรับระบบเสียง Web Speech API');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            hideAllWaves();
+
+            const speed = parseFloat(document.getElementById(`speed-${partKey}`).value) || 1.0;
+            const fullText = AUDIO_SCRIPTS[partKey].join(' ');
+            const utterance = new SpeechSynthesisUtterance(fullText);
+            utterance.lang = 'en-US';
+            utterance.rate = speed;
+
+            const wave = document.getElementById(`wave-${partKey}`);
+            utterance.onstart = () => {
+                wave.classList.remove('hidden');
+                wave.classList.add('flex');
+            };
+            utterance.onend = () => hideAllWaves();
+            utterance.onerror = () => hideAllWaves();
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function pauseAudio() {
+            if (!('speechSynthesis' in window)) return;
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            } else if (window.speechSynthesis.speaking) {
+                window.speechSynthesis.pause();
+            }
+        }
+
+        function replayAudio(partKey) {
+            playAudio(partKey);
+        }
+
+        /* ==========================================================================
+           6. TIMERS (EXAM TIMER & SPEAKING TIMERS)
+           ========================================================================== */
+        let examSeconds = 3600;
+        let examInterval = null;
+
+        function formatMMSS(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        document.getElementById('toggleExamTimerBtn').addEventListener('click', () => {
+            const btn = document.getElementById('toggleExamTimerBtn');
+            if (examInterval) {
+                clearInterval(examInterval);
+                examInterval = null;
+                btn.textContent = 'ต่อ';
+            } else {
+                btn.textContent = 'พัก';
+                examInterval = setInterval(() => {
+                    if (examSeconds > 0) {
+                        examSeconds--;
+                        document.getElementById('examTimerDisplay').textContent = formatMMSS(examSeconds);
+                    } else {
+                        clearInterval(examInterval);
+                        examInterval = null;
+                        btn.textContent = 'หมดเวลา';
+                        showToast('หมดเวลาจำลองการสอบแล้ว!');
+                    }
+                }, 1000);
+            }
+        });
+
+        document.getElementById('resetExamTimerBtn').addEventListener('click', () => {
+            if (examInterval) clearInterval(examInterval);
+            examInterval = null;
+            examSeconds = 3600;
+            document.getElementById('examTimerDisplay').textContent = '60:00';
+            document.getElementById('toggleExamTimerBtn').textContent = 'เริ่ม';
+        });
+
+        // Speaking Timers
+        const speakingIntervals = { prep: null, speak: null };
+        function startSpeakingTimer(type, duration) {
+            if (speakingIntervals[type]) clearInterval(speakingIntervals[type]);
+            let left = duration;
+            const display = document.getElementById(type === 'prep' ? 'prepTimerDisplay' : 'speakTimerDisplay');
+            display.textContent = formatMMSS(left);
+            speakingIntervals[type] = setInterval(() => {
+                left--;
+                display.textContent = formatMMSS(Math.max(0, left));
+                if (left <= 0) {
+                    clearInterval(speakingIntervals[type]);
+                    showToast(type === 'prep' ? 'หมดเวลาเตรียมตัว! เริ่มพูดได้เลย' : 'ครบ 2 นาทีแล้ว!');
+                }
+            }, 1000);
+        }
+
+        function resetSpeakingTimer(type, duration) {
+            if (speakingIntervals[type]) clearInterval(speakingIntervals[type]);
+            const display = document.getElementById(type === 'prep' ? 'prepTimerDisplay' : 'speakTimerDisplay');
+            display.textContent = formatMMSS(duration);
+        }
+
+        /* ==========================================================================
+           7. VOICE RECORDER (MEDIARECORDER API WITH GRACEFUL FALLBACK)
+           ========================================================================== */
+        let mediaRecorder = null;
+        let audioChunks = [];
+
+        async function startRecording() {
+            const statusMsg = document.getElementById('recStatusMsg');
+            const startBtn = document.getElementById('startRecBtn');
+            const stopBtn = document.getElementById('stopRecBtn');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                statusMsg.textContent = 'เบราว์เซอร์นี้ไม่รองรับการบันทึกเสียง (สามารถใช้ตัวจับเวลาฝึกพูดได้ตามปกติ)';
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                mediaRecorder.onstop = () => {
+                    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                    const url = URL.createObjectURL(blob);
+                    const audioEl = document.getElementById('recordedAudio');
+                    audioEl.src = url;
+                    audioEl.classList.remove('hidden');
+                    statusMsg.textContent = 'บันทึกเสียงเรียบร้อยแล้ว กดเล่นเพื่อฟังย้อนหลังได้เลย';
+                    stream.getTracks().forEach(t => t.stop());
+                };
+                mediaRecorder.start();
+                statusMsg.textContent = '🔴 กำลังบันทึกเสียง...';
+                startBtn.disabled = true;
+                stopBtn.disabled = false;
+                stopBtn.classList.remove('bg-slate-200', 'text-slate-500');
+                stopBtn.classList.add('bg-slate-800', 'text-white');
+            } catch (err) {
+                statusMsg.textContent = 'ไม่สามารถเข้าถึงไมโครโฟนได้ (กรุณาอนุญาตสิทธิ์ไมโครโฟน หรือฝึกพูดด้วยตัวจับเวลาแทน)';
+            }
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                mediaRecorder.stop();
+            }
+            const startBtn = document.getElementById('startRecBtn');
+            const stopBtn = document.getElementById('stopRecBtn');
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            stopBtn.classList.add('bg-slate-200', 'text-slate-500');
+            stopBtn.classList.remove('bg-slate-800', 'text-white');
+        }
+
+        /* ==========================================================================
+           8. EVENT LISTENERS & INITIALIZATION
+           ========================================================================== */
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('sidebarNav').classList.toggle('hidden');
+        });
+
+        document.getElementById('essayInput').addEventListener('input', updateWordCount);
+
+        document.querySelectorAll('.writing-rubric').forEach(cb => {
+            cb.addEventListener('change', () => {
+                state.writingRubric[cb.dataset.key] = cb.checked;
+                saveState();
+            });
+        });
+
+        document.querySelectorAll('.speaking-rubric').forEach(cb => {
+            cb.addEventListener('change', () => {
+                state.speakingRubric[cb.dataset.key] = cb.checked;
+                saveState();
+            });
+        });
+
+        // Reset Modal
+        document.getElementById('openResetModalBtn').addEventListener('click', () => {
+            document.getElementById('resetModal').classList.remove('hidden');
+        });
+        document.getElementById('cancelResetBtn').addEventListener('click', () => {
+            document.getElementById('resetModal').classList.add('hidden');
+        });
+        document.getElementById('confirmResetBtn').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        });
+
+        // Initialize App
+        loadState();
+        renderAllSections();
+        switchTab(state.currentTab || 'dashboard');
+    </script>
+</body>
+</html>
